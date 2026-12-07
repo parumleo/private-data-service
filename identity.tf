@@ -47,3 +47,20 @@ resource "aws_iam_instance_profile" "application" {
   name_prefix = "private-data-profile-"
   role        = aws_iam_role.application.name
 }
+
+resource "aws_iam_role_policy" "business_decrypt" {
+  name = "decrypt-business-report"
+  role = aws_iam_role.application.id
+
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [
+      {
+        Sid      = "DecryptKMS"
+        Effect   = "Allow"
+        Action   = ["kms:Decrypt"]
+      Resource = aws_kms_key.business.arn
+      }
+    ]
+  })
+}
